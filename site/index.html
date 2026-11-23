@@ -13,7 +13,16 @@
   <meta property="og:description" content="A local-first desktop anime client for Windows and Linux. Free, open source, and self-updating.">
   <meta property="og:url" content="https://kitawatch.free.nf">
   <meta property="og:image" content="https://kitawatch.free.nf/banner.png">
+  <meta property="og:image:alt" content="KitaWatch — a local-first desktop anime client">
+  <meta property="og:image:width" content="2048">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KitaWatch — Anime, on your terms">
+  <meta name="twitter:description" content="A local-first desktop anime client for Windows and Linux. Free, open source, and self-updating.">
+  <meta name="twitter:image" content="https://kitawatch.free.nf/banner.png">
+  <meta name="twitter:image:alt" content="KitaWatch — a local-first desktop anime client">
+  <link rel="canonical" href="https://kitawatch.free.nf/">
   <link rel="icon" type="image/png" href="banner.png">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -164,6 +173,7 @@
         <div class="navlinks">
           <a href="#features">What it does</a>
           <a href="#download">Downloads</a>
+          <a href="https://status.kitawatch.free.nf" target="_blank" rel="noopener noreferrer">Service status ↗</a>
           <a class="nav-github" href="https://github.com/F0xyN0xy/KitaWatch" target="_blank" rel="noreferrer">View source</a>
         </div>
       </nav>
@@ -282,28 +292,34 @@
     <footer>
       <div class="wrap footer-inner">
         <span>KitaWatch · Not affiliated with any content provider.</span>
-        <span><a href="https://github.com/F0xyN0xy/KitaWatch" target="_blank" rel="noreferrer">GitHub</a> &nbsp;·&nbsp; <a href="https://github.com/F0xyN0xy/KitaWatch/blob/main/LICENSE.md" target="_blank" rel="noreferrer">License</a> &nbsp;·&nbsp; You are responsible for following the laws that apply where you live.</span>
+        <span><a href="https://status.kitawatch.free.nf" target="_blank" rel="noopener noreferrer">Service status</a> &nbsp;·&nbsp; <a href="https://github.com/F0xyN0xy/KitaWatch" target="_blank" rel="noreferrer">GitHub</a> &nbsp;·&nbsp; <a href="https://github.com/F0xyN0xy/KitaWatch/blob/main/LICENSE.md" target="_blank" rel="noreferrer">License</a> &nbsp;·&nbsp; You are responsible for following the laws that apply where you live.</span>
       </div>
     </footer>
   </div>
 
   <script>
-    // OAuth return handoff: keep this page compatible with the desktop sign-in flow.
+    // AniList's implicit grant returns an access token in the URL fragment;
+    // Discord continues to use an authorization code in the query string.
     const oauthParams = new URLSearchParams(window.location.search);
+    const oauthFragment = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     const oauthProvider = oauthParams.get('oauth_callback');
     if (oauthProvider === 'discord' || oauthProvider === 'anilist') {
       const code = oauthParams.get('code');
-      const error = oauthParams.get('error');
+      const accessToken = oauthFragment.get('access_token');
+      const error = oauthParams.get('error') || oauthFragment.get('error');
       document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#17151d;color:#f4f0f8;font-family:system-ui,sans-serif;text-align:center"><section style="width:min(100%,440px);padding:32px;border:1px solid #393442;border-radius:12px;background:#201d27"><h1>Return to KitaWatch</h1><p id="oauth-message">Preparing your sign-in…</p><p id="oauth-status" role="status" aria-live="polite"></p><a id="oauth-open" href="#" style="display:inline-block;margin-top:16px;padding:12px 20px;border-radius:8px;background:#c4a7f5;color:#20172c;font-weight:700;text-decoration:none" hidden>Open KitaWatch</a></section></main>';
       window.history.replaceState(null, '', window.location.pathname);
       const message = document.getElementById('oauth-message');
       const status = document.getElementById('oauth-status');
       const openLink = document.getElementById('oauth-open');
-      if (error || !code) {
+      const hasResult = oauthProvider === 'anilist' ? Boolean(accessToken) : Boolean(code);
+      if (error || !hasResult) {
         message.textContent = 'Sign-in could not be completed.';
         status.textContent = 'Return to KitaWatch and try signing in again.';
       } else {
-        const callback = 'kitawatch://auth?provider=' + encodeURIComponent(oauthProvider) + '&code=' + encodeURIComponent(code);
+        const callback = oauthProvider === 'anilist'
+          ? 'kitawatch://auth?provider=anilist#access_token=' + encodeURIComponent(accessToken)
+          : 'kitawatch://auth?provider=discord&code=' + encodeURIComponent(code);
         openLink.href = callback;
         openLink.hidden = false;
         message.textContent = 'Authorization is complete.';

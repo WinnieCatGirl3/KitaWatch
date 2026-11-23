@@ -35,15 +35,46 @@ writeFileSync(
 
 console.log(`[release] bumped to ${version}`);
 run('git add .');
-// Version may already be bumped in the working copy (e.g. re-running the
-// script) — an empty commit exits 1 and would abort before the tag push.
 const staged = execSync('git status --porcelain', { cwd: root, encoding: 'utf8' }).trim();
 if (staged) {
   run(`git commit -m "${tag}"`);
 } else {
-  console.log('[release] nothing to commit — versions already bumped, tagging existing tree');
+  console.log('[release] nothing to commit — versions already bumped');
 }
-run(`git tag ${tag}`);
+
+// An existing release tag may point to an earlier commit on main. That is
+// normal after follow-up maintenance commits. Keep the tag immutable, and
+// only accept it when its target is an ancestor of HEAD.
+const existingTag = execSync(`git tag --list "${tag}"`, {
+  cwd: root,
+  encoding: 'utf8',
+}).trim();
+if (existingTag) {
+  const taggedCommit = execSync(`git rev-parse "${tag}^{commit}"`, {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim();
+  const headCommit = execSync('git rev-parse HEAD', {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim();
+
+  try {
+    execSync(`git merge-base --is-ancestor ${taggedCommit} ${headCommit}`, {
+      cwd: root,
+      stdio: 'ignore',
+    });
+  } catch {
+    throw new Error(
+      `Tag ${tag} already exists at ${taggedCommit}, but that commit is not an ancestor of HEAD (${headCommit}). ` +
+      'Refusing to move the existing release tag automatically.',
+    );
+  }
+  console.log(`[release] existing tag ${tag} points to an earlier commit on this branch — keeping it unchanged`);
+} else {
+  run(`git tag ${tag}`);
+}
+
 run('git push origin main');
 run(`git push origin ${tag}`);
 console.log(`[release] ${tag} pushed — GitHub Actions is building the release now.`);

@@ -124,6 +124,14 @@ export default function Sidebar() {
             Bugs & Ideas
           </a>
           <a
+            href="https://status.kitawatch.free.nf"
+            target="_blank"
+            rel="noreferrer"
+            className="text-zinc-500 hover:text-zinc-300"
+          >
+            Service Status
+          </a>
+          <a
             href="https://kitawatch.free.nf"
             target="_blank"
             rel="noreferrer"
@@ -142,7 +150,7 @@ export default function Sidebar() {
         </div>
         <Disclaimer />
         <p className="text-[10px] uppercase tracking-widest text-zinc-700">
-          v4.2.0
+          v4.3.1
         </p>
       </div>
     </aside>
