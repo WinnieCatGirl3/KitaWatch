@@ -92,7 +92,7 @@ export default function ProviderStatusPanel() {
                   )}
                   <span className="truncate">{name}</span>
                   {name === data?.defaultProvider && (
-                    <span className="rounded-full bg-accent-600/15 px-2 py-0.5 text-[10px] text-accent-300">
+                    <span className="rounded-full bg-accent-600/15 px-2 py-0.5 text-[11px] text-accent-300">
                       Default
                     </span>
                   )}

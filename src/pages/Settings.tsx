@@ -24,10 +24,10 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
       onClick={() => onChange(!on)}
       role="switch"
       aria-checked={on}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? 'bg-accent-600' : 'bg-ink-700'}`}
+      className={`relative h-9 w-12 shrink-0 rounded-full transition ${on ? 'bg-accent-600' : 'bg-ink-700'}`}
     >
       <span
-        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? 'left-[22px]' : 'left-0.5'}`}
+        className={`absolute top-1.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? 'left-[18px]' : 'left-1.5'}`}
       />
     </button>
   );
@@ -305,10 +305,10 @@ export default function Settings() {
             <div className="rounded-lg border border-white/10 bg-ink-900 p-3">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-600 text-[11px] font-bold text-white">K</span>
-                <div className="min-w-0"><p className="text-xs font-semibold text-zinc-100">KitaWatch</p><p className="text-[10px] text-zinc-500">Your library, your style</p></div>
+                <div className="min-w-0"><p className="text-xs font-semibold text-zinc-100">KitaWatch</p><p className="text-[11px] text-zinc-500">Your library, your style</p></div>
               </div>
               <div className="mt-4 space-y-2"><div className="h-2 w-3/4 rounded bg-ink-700" /><div className="h-2 w-1/2 rounded bg-ink-800" /></div>
-              <div className="mt-4 flex items-center justify-between gap-2"><span className="rounded-md bg-accent-600 px-2.5 py-1.5 text-[10px] font-semibold text-white">Selected</span><span className="rounded-md border border-white/10 px-2.5 py-1.5 text-[10px] text-zinc-400">Secondary</span></div>
+              <div className="mt-4 flex items-center justify-between gap-2"><span className="rounded-md bg-accent-600 px-2.5 py-1.5 text-[11px] font-semibold text-white">Selected</span><span className="rounded-md border border-white/10 px-2.5 py-1.5 text-[11px] text-zinc-400">Secondary</span></div>
             </div>
             <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">Changes apply immediately and are saved on this device.</p>
           </div>
@@ -475,7 +475,7 @@ export default function Settings() {
             href="https://github.com/F0xyN0xy/KitaWatch/issues"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-ink-800 px-3 py-1.5 text-xs text-zinc-300 ring-1 ring-white/10 transition hover:text-white hover:ring-accent-500/50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-ink-800 px-3 py-2.5 text-xs text-zinc-300 ring-1 ring-white/10 transition hover:text-white hover:ring-accent-500/50"
           >
             <MessageSquareWarning className="h-3.5 w-3.5" /> Report a bug / Idea
           </a>
@@ -483,7 +483,7 @@ export default function Settings() {
             href="https://github.com/F0xyN0xy/KitaWatch"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-ink-800 px-3 py-1.5 text-xs text-zinc-300 ring-1 ring-white/10 transition hover:text-white hover:ring-accent-500/50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-ink-800 px-3 py-2.5 text-xs text-zinc-300 ring-1 ring-white/10 transition hover:text-white hover:ring-accent-500/50"
           >
             <GitBranch className="h-3.5 w-3.5" /> GitHub
           </a>

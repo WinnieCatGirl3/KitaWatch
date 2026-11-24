@@ -35,16 +35,16 @@ export default function AnimeRow({ title, items, loading, getProgress, getHref, 
           <button
             onClick={() => scroll(-1)}
             aria-label="Scroll left"
-            className="rounded-full p-1.5 text-zinc-400 transition hover:bg-ink-800 hover:text-white"
+            className="rounded-full p-2 text-zinc-400 transition hover:bg-ink-800 hover:text-white"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-6 w-6" />
           </button>
           <button
             onClick={() => scroll(1)}
             aria-label="Scroll right"
-            className="rounded-full p-1.5 text-zinc-400 transition hover:bg-ink-800 hover:text-white"
+            className="rounded-full p-2 text-zinc-400 transition hover:bg-ink-800 hover:text-white"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-6 w-6" />
           </button>
         </div>
       </div>

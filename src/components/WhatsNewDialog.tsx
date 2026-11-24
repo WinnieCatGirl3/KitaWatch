@@ -108,14 +108,14 @@ export default function WhatsNewDialog({ open, appVersion, onClose }: Props) {
               <p className="mt-1 text-sm text-zinc-500">Installed version: v{appVersion}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close What's New" className="rounded-lg p-2 text-zinc-500 transition hover:bg-white/10 hover:text-white">
+          <button type="button" onClick={onClose} aria-label="Close What's New" className="rounded-lg p-2.5 text-zinc-500 transition hover:bg-white/10 hover:text-white">
             <X className="h-4 w-4" />
           </button>
         </header>
 
         <div className="grid min-h-0 flex-1 md:grid-cols-[210px_minmax(0,1fr)]">
           <aside className="max-h-40 overflow-y-auto border-b border-white/10 p-3 md:max-h-none md:border-b-0 md:border-r">
-            <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-600">Recent releases</p>
+            <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-600">Recent releases</p>
             {loading && releases.length === 0 ? (
               <div className="flex items-center gap-2 px-2 py-3 text-xs text-zinc-500"><LoaderCircle className="h-4 w-4 animate-spin" /> Loading releases…</div>
             ) : releases.length === 0 ? (
@@ -148,7 +148,7 @@ export default function WhatsNewDialog({ open, appVersion, onClose }: Props) {
                     <h3 className="text-lg font-semibold text-white">{selected.name || selected.tag_name}</h3>
                     {selected.published_at && <p className="mt-1 text-xs text-zinc-500">Published {new Date(selected.published_at).toLocaleDateString()}</p>}
                   </div>
-                  <a href={selected.html_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/5 hover:text-white">
+                  <a href={selected.html_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2.5 text-xs font-medium text-zinc-300 transition hover:bg-white/5 hover:text-white">
                     View on GitHub <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
@@ -168,10 +168,10 @@ export default function WhatsNewDialog({ open, appVersion, onClose }: Props) {
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-ink-900/50 px-5 py-4 sm:px-6">
           <p className="text-xs text-zinc-600">Release information is fetched from GitHub.</p>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={copyNotes} disabled={!selected} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40">
+            <button type="button" onClick={copyNotes} disabled={!selected} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2.5 text-xs font-medium text-zinc-300 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40">
               {copied ? <Check className="h-3.5 w-3.5" /> : <Clipboard className="h-3.5 w-3.5" />}{copied ? 'Copied!' : 'Copy release notes'}
             </button>
-            <button type="button" onClick={onClose} className="rounded-lg bg-accent-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-accent-500">Got it</button>
+            <button type="button" onClick={onClose} className="rounded-lg bg-accent-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-accent-500">Got it</button>
           </div>
         </footer>
       </section>

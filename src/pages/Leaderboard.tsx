@@ -337,7 +337,7 @@ export default function Leaderboard() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-zinc-100">
                     {entry.display_name || 'KitaWatch user'}
-                    {isCurrentUser && <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider text-accent-300">You</span>}
+                    {isCurrentUser && <span className="ml-2 text-[11px] font-semibold uppercase tracking-wider text-accent-300">You</span>}
                   </p>
                   <p className="mt-0.5 text-xs text-zinc-500">
                     {formatEpisodes(Number(entry.episode_count) || 0)} · {formatWatchTime(Number(entry.watched_seconds) || 0)}
