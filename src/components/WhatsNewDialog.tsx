@@ -157,7 +157,7 @@ export default function WhatsNewDialog({ open, appVersion, onClose }: Props) {
             ) : (
               <div className="flex h-full min-h-32 flex-col items-start justify-center gap-3">
                 <p className="text-sm leading-6 text-zinc-400">{error || 'Release notes are unavailable right now. KitaWatch will continue to work normally.'}</p>
-                <a href="https://github.com/F0xyN0xy/KitaWatch/releases" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-medium text-accent-300 hover:text-accent-200">
+                <a href="https://github.com/F0xyN0xy/KitaWatch/releases" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 py-2.5 text-sm font-medium text-accent-300 hover:text-accent-200">
                   Browse releases on GitHub <ExternalLink className="h-4 w-4" />
                 </a>
               </div>
