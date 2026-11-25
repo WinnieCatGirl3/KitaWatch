@@ -327,7 +327,7 @@ export default function Settings() {
           <select
             value={defaultQuality}
             onChange={(e) => setDefaultQuality(e.target.value as Quality)}
-            className="rounded-lg bg-ink-800 px-3 py-2 text-sm text-zinc-200 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-500/60"
+            className="rounded-lg bg-ink-800 px-3 py-2.5 text-sm text-zinc-200 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-500/60"
           >
             {QUALITIES.map((q) => (
               <option key={q} value={q}>
@@ -348,7 +348,7 @@ export default function Settings() {
             <p className="text-sm text-zinc-300">Subtitle text size</p>
             <p className="text-xs text-zinc-600">Current size: {subtitleFontSize}px</p>
           </div>
-          <select value={subtitleFontSize} onChange={(e) => setSubtitleFontSize(Number(e.target.value))} className="rounded-lg bg-ink-800 px-3 py-2 text-sm text-zinc-200 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-500/60">
+          <select value={subtitleFontSize} onChange={(e) => setSubtitleFontSize(Number(e.target.value))} className="rounded-lg bg-ink-800 px-3 py-2.5 text-sm text-zinc-200 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-500/60">
             {[16, 18, 20, 22, 24, 28, 32, 36, 40].map((size) => <option key={size} value={size}>{size}px</option>)}
           </select>
         </div>
