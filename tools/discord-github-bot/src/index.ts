@@ -529,7 +529,14 @@ client.on(Events.MessageCreate, async (message: Message) => {
 
 let webhookWorkerRunning = false;
 
-async function processWebhookEvent(event: string, payload: any): Promise<void> {
+type WebhookPayload = {
+  action?: string;
+  issue?: { number?: number };
+  comment?: { id?: string | number; body?: string };
+  [key: string]: unknown;
+};
+
+async function processWebhookEvent(event: string, payload: WebhookPayload): Promise<void> {
   if (event === "issue_comment" && payload.action === "created") {
     const issueNumber = payload.issue?.number as number | undefined;
     const comment = payload.comment;
@@ -738,7 +745,7 @@ app.post("/webhooks/github", express.raw({ type: "application/json", limit: "1mb
     res.status(401).send("Invalid signature");
     return;
   }
-  let payload: any;
+  let payload: WebhookPayload;
   try {
     payload = JSON.parse(req.body.toString("utf8"));
   } catch {

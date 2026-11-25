@@ -1,6 +1,5 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Star, X } from 'lucide-react';
 import type { AnimeSummary } from '@/types';
 import Badge from '@/components/ui/Badge';
@@ -30,11 +29,7 @@ function AnimeCard({ anime, index = 0, href, badge, onRemove }: Props) {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: Math.min(index * 0.04, 0.4), ease: 'easeOut' }}
-    >
+    <div className="card-enter" style={{ animationDelay: `${Math.min(index * 40, 400)}ms` }}>
       <Link to={href ?? `/anime/${anime.id}`} className="group block">
         <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-ink-800 ring-1 ring-white/5 transition duration-300 group-hover:shadow-[0_0_28px_rgba(168,85,247,0.25)] group-hover:ring-accent-500/60">
           {anime.cover || anime.banner ? (
@@ -86,7 +81,7 @@ function AnimeCard({ anime, index = 0, href, badge, onRemove }: Props) {
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
-    </motion.div>
+    </div>
   );
 }
 
