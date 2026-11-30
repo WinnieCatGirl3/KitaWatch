@@ -484,7 +484,7 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
                     <button
                       key={b}
                       onClick={() => setEpBlock(b)}
-                      className={`rounded-md px-3 py-2 text-xs ring-1 transition ${
+                      className={`rounded-md px-3 py-2.5 text-xs ring-1 transition ${
                         active
                           ? 'bg-accent-600/20 font-semibold text-accent-300 ring-accent-500/50'
                           : 'bg-ink-850 text-zinc-400 ring-white/10 hover:text-zinc-100'
@@ -497,7 +497,7 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
               </div>
             )}
           </div>
-          <div className="no-scrollbar flex flex-wrap gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
             {blockEpisodes.map((num) => {
               const metadata = episodeByNumber.get(num);
               const title = metadata?.title?.trim();
@@ -511,7 +511,7 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
                   aria-current={num === epNum ? 'page' : undefined}
                   aria-label={`Episode ${num}${title ? `: ${title}` : ''}`}
                   onClick={() => navigate(`/watch/${id}/${num}`)}
-                  className={`w-32 shrink-0 overflow-hidden rounded-lg text-left ring-1 transition ${
+                  className={`overflow-hidden rounded-lg text-left ring-1 transition ${
                     num === epNum
                       ? 'bg-accent-600/20 text-accent-300 ring-accent-500/50'
                       : 'bg-ink-850 text-zinc-400 ring-white/10 hover:text-zinc-100'
