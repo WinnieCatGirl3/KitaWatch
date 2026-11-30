@@ -124,6 +124,7 @@ function ListPicker({ anime }: { anime: AnimeSummary }) {
 export default function Detail() {
   const { id } = useParams<{ id: string }>();
   const info = useApi(() => fetchInfo(id!), [id]);
+  const [visibleCount, setVisibleCount] = useState(24);
   // Load actual provider episode metadata for the detail grid too. Previously
   // this page only generated numbered placeholders, so real titles and images
   // returned by the API were never displayed here.
@@ -325,44 +326,57 @@ export default function Detail() {
             </p>
           )}
           {!info.loading && shownEpisodes.length > 0 && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-              {shownEpisodes.map((ep) => (
-                <Link
-                  key={ep.number}
-                  to={`/watch/${id}/${ep.number}`}
-                  className="group overflow-hidden rounded-xl bg-ink-850 ring-1 ring-white/5 transition hover:ring-accent-500/60"
-                >
-                  <div className="aspect-video overflow-hidden bg-ink-800">
-                    {ep.thumbnail ? (
-                      <img
-                        src={ep.thumbnail}
-                        alt=""
-                        loading="lazy"
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center px-2 text-center text-[11px] text-zinc-400">
-                        Episode artwork unavailable
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-3">
-                    <p className="text-sm font-semibold text-zinc-200">
-                      Episode {ep.number}
-                    </p>
-                    {ep.title && (
-                      <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500">
-                        {ep.title}
-                      </p>
-                    )}
-                    <div className="mt-1 flex gap-1">
-                      {ep.hasSub && <Badge variant="sub">Sub</Badge>}
-                      {ep.hasDub && <Badge variant="dub">Dub</Badge>}
+            <>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+                {shownEpisodes.slice(0, visibleCount).map((ep) => (
+                  <Link
+                    key={ep.number}
+                    to={`/watch/${id}/${ep.number}`}
+                    className="group overflow-hidden rounded-xl bg-ink-850 ring-1 ring-white/5 transition hover:ring-accent-500/60"
+                  >
+                    <div className="aspect-video overflow-hidden bg-ink-800">
+                      {ep.thumbnail ? (
+                        <img
+                          src={ep.thumbnail}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center px-2 text-center text-[11px] text-zinc-400">
+                          Episode artwork unavailable
+                        </div>
+                      )}
                     </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
+                    <div className="p-3">
+                      <p className="text-sm font-semibold text-zinc-200">
+                        Episode {ep.number}
+                      </p>
+                      {ep.title && (
+                        <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500">
+                          {ep.title}
+                        </p>
+                      )}
+                      <div className="mt-1 flex gap-1">
+                        {ep.hasSub && <Badge variant="sub">Sub</Badge>}
+                        {ep.hasDub && <Badge variant="dub">Dub</Badge>}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+              {visibleCount < shownEpisodes.length && (
+                <div className="mt-4 flex justify-center">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setVisibleCount((c) => c + 24)}
+                  >
+                    Load more ({shownEpisodes.length - visibleCount} remaining)
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </section>
 
