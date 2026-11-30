@@ -1,9 +1,5 @@
-import { useSettingsStore } from '@/stores/settingsStore';
+import { proxyBase } from '@/lib/apiBase';
 import type { StreamSource } from '@/types';
-
-function proxyBase(): string {
-  return useSettingsStore.getState().proxyBaseUrl.replace(/\/$/, '');
-}
 
 async function ap<T>(params: Record<string, string | number>): Promise<T> {
   const qs = new URLSearchParams();

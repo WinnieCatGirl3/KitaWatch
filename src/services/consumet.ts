@@ -1,4 +1,4 @@
-import { useSettingsStore } from '@/stores/settingsStore';
+import { consumetBase as base } from '@/lib/apiBase';
 
 export interface ConsumetSearchResult {
   id: string;
@@ -29,10 +29,6 @@ export interface ConsumetSource {
   url: string;
   isM3U8?: boolean;
   quality?: string;
-}
-
-function base(): string {
-  return useSettingsStore.getState().consumetBaseUrl.replace(/\/$/, '');
 }
 
 async function get<T>(path: string): Promise<T> {

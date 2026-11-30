@@ -1,4 +1,4 @@
-import { useSettingsStore } from '@/stores/settingsStore';
+import { anivexaBase as base, proxyBase } from '@/lib/apiBase';
 import type { AudioType, StreamSource, SubtitleTrack } from '@/types';
 import { classifySourceKind } from './sourceType';
 
@@ -11,14 +11,6 @@ const STANDALONE = new Set(['anikage', '1anime', 'consumet', 'animepahe']);
 export const ANIVEXA_PROVIDERS = PROVIDER_PRIORITY.filter(
   (p) => !STANDALONE.has(p),
 ) as readonly string[];
-
-function base(): string {
-  return useSettingsStore.getState().anivexaBaseUrl.replace(/\/$/, '');
-}
-
-function proxyBase(): string {
-  return useSettingsStore.getState().proxyBaseUrl.replace(/\/$/, '');
-}
 
 async function responseError(res: Response): Promise<string> {
   const body = await res.text().catch(() => '');

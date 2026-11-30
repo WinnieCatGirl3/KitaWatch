@@ -1,4 +1,4 @@
-import { useSettingsStore } from '@/stores/settingsStore';
+import { proxyBase } from '@/lib/apiBase';
 import type { AudioType, StreamSource, SubtitleTrack } from '@/types';
 
 /**
@@ -10,10 +10,6 @@ import type { AudioType, StreamSource, SubtitleTrack } from '@/types';
 const API = 'https://anikage.cc/api/media/anime';
 const ORIGIN = 'https://anikage.cc/';
 const CDN = 'https://og.bakayaro.live';
-
-function proxyBase(): string {
-  return useSettingsStore.getState().proxyBaseUrl.replace(/\/$/, '');
-}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
