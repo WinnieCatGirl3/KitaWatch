@@ -18,12 +18,13 @@ import SystemCheckPanel from '@/components/SystemCheckPanel';
 
 const QUALITIES: Quality[] = ['auto', '1080p', '720p', '480p'];
 
-function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ on, onChange, ariaLabel }: { on: boolean; onChange: (v: boolean) => void; ariaLabel?: string }) {
   return (
     <button
       onClick={() => onChange(!on)}
       role="switch"
       aria-checked={on}
+      aria-label={ariaLabel}
       className={`relative h-9 w-12 shrink-0 rounded-full transition ${on ? 'bg-accent-600' : 'bg-ink-700'}`}
     >
       <span
@@ -211,6 +212,7 @@ export default function Settings() {
                   value={callbackUrl}
                   onChange={(e) => setCallbackUrl(e.target.value)}
                   placeholder="kitawatch://auth?code=...  or  token"
+                  aria-label="AniList callback URL"
                   spellCheck={false}
                   className="flex-1 rounded-lg bg-ink-800 px-3 py-2 text-xs text-zinc-200 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-500/60"
                 />
@@ -234,21 +236,21 @@ export default function Settings() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Show adult content</p>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-zinc-400">
               Hentai appears in search and discovery. Direct links always work regardless.
             </p>
           </div>
-          <Toggle on={showAdultContent} onChange={setShowAdultContent} />
+          <Toggle on={showAdultContent} onChange={setShowAdultContent} ariaLabel="Show adult content" />
         </div>
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Update AniList progress for adult titles</p>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-zinc-400">
               Off by default — with this off, watching H anime never writes to your AniList
               list or public activity feed. Regular anime always update as usual.
             </p>
           </div>
-          <Toggle on={updateAdultProgress} onChange={setUpdateAdultProgress} />
+          <Toggle on={updateAdultProgress} onChange={setUpdateAdultProgress} ariaLabel="Update adult progress" />
         </div>
       </Section>
 
@@ -256,12 +258,12 @@ export default function Settings() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Track playback in the KitaWatch list</p>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-zinc-400">
               Automatically add anime when a playable source is available. This list is stored
               only on this device and does not create or change AniList entries.
             </p>
           </div>
-          <Toggle on={autoTrackKitaWatch} onChange={setAutoTrackKitaWatch} />
+          <Toggle on={autoTrackKitaWatch} onChange={setAutoTrackKitaWatch} ariaLabel="Auto-track on KitaWatch" />
         </div>
       </Section>
 
@@ -322,11 +324,12 @@ export default function Settings() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Default quality</p>
-            <p className="text-xs text-zinc-600">Applied by the player</p>
+            <p className="text-xs text-zinc-400">Applied by the player</p>
           </div>
           <select
             value={defaultQuality}
             onChange={(e) => setDefaultQuality(e.target.value as Quality)}
+            aria-label="Default quality"
             className="rounded-lg bg-ink-800 px-3 py-2.5 text-sm text-zinc-200 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-500/60"
           >
             {QUALITIES.map((q) => (
@@ -339,32 +342,32 @@ export default function Settings() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Subtitles enabled by default</p>
-            <p className="text-xs text-zinc-600">Applies to direct video streams. Embedded providers use their own subtitle controls.</p>
+            <p className="text-xs text-zinc-400">Applies to direct video streams. Embedded providers use their own subtitle controls.</p>
           </div>
-          <Toggle on={subtitleEnabled} onChange={setSubtitleEnabled} />
+          <Toggle on={subtitleEnabled} onChange={setSubtitleEnabled} ariaLabel="Subtitles enabled by default" />
         </div>
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Subtitle text size</p>
-            <p className="text-xs text-zinc-600">Current size: {subtitleFontSize}px</p>
+            <p className="text-xs text-zinc-400">Current size: {subtitleFontSize}px</p>
           </div>
-          <select value={subtitleFontSize} onChange={(e) => setSubtitleFontSize(Number(e.target.value))} className="rounded-lg bg-ink-800 px-3 py-2.5 text-sm text-zinc-200 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-500/60">
+          <select value={subtitleFontSize} onChange={(e) => setSubtitleFontSize(Number(e.target.value))} aria-label="Subtitle text size" className="rounded-lg bg-ink-800 px-3 py-2.5 text-sm text-zinc-200 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-500/60">
             {[16, 18, 20, 22, 24, 28, 32, 36, 40].map((size) => <option key={size} value={size}>{size}px</option>)}
           </select>
         </div>
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Subtitle text color</p>
-            <p className="text-xs text-zinc-600">Used for direct-media subtitles.</p>
+            <p className="text-xs text-zinc-400">Used for direct-media subtitles.</p>
           </div>
           <input aria-label="Subtitle text color" type="color" value={subtitleColor} onChange={(e) => setSubtitleColor(e.target.value)} className="h-9 w-12 cursor-pointer rounded bg-ink-800 p-1 ring-1 ring-white/10" />
         </div>
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Auto-play next episode</p>
-            <p className="text-xs text-zinc-600">Seamless binge sessions</p>
+            <p className="text-xs text-zinc-400">Seamless binge sessions</p>
           </div>
-          <Toggle on={autoplayNext} onChange={setAutoplayNext} />
+          <Toggle on={autoplayNext} onChange={setAutoplayNext} ariaLabel="Autoplay next episode" />
         </div>
       </Section>
 
@@ -372,7 +375,7 @@ export default function Settings() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Remember fullscreen</p>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-zinc-400">
               Re-open KitaWatch (and the player) fullscreen if it was fullscreen
               when you closed it
             </p>
@@ -399,13 +402,13 @@ export default function Settings() {
             <p className="flex items-center gap-1.5 text-sm text-zinc-300">
               <Gamepad2 className="h-4 w-4 text-zinc-500" /> Show what you're watching
             </p>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-zinc-400">
               Rich presence: title + episode while the player is open. Always
               shown under the KitaWatch activity — no setup needed. Only shows
               while Discord is running.
             </p>
           </div>
-          <Toggle on={discordRichPresence} onChange={setDiscordRichPresence} />
+          <Toggle on={discordRichPresence} onChange={setDiscordRichPresence} ariaLabel="Discord rich presence" />
         </div>
       </Section>
 
@@ -413,24 +416,25 @@ export default function Settings() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Consumet fallback (Gogoanime)</p>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-zinc-400">
               Independent provider ecosystem, used when Kuhi returns nothing
             </p>
           </div>
-          <Toggle on={enableConsumetFallback} onChange={setEnableConsumetFallback} />
+          <Toggle on={enableConsumetFallback} onChange={setEnableConsumetFallback} ariaLabel="Consumet fallback" />
         </div>
         <div className="flex gap-2">
           <input
             value={consumetUrl}
             onChange={(e) => setConsumetUrl(e.target.value)}
             spellCheck={false}
+            aria-label="Consumet base URL"
             className="flex-1 rounded-lg bg-ink-800 px-3 py-2 text-sm text-zinc-200 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-500/60"
           />
           <Button variant="outline" size="sm" onClick={() => { setConsumetBaseUrl(consumetUrl.trim()); flash('Saved'); }}>
             Save
           </Button>
         </div>
-        <p className="text-xs text-zinc-600">
+        <p className="text-xs text-zinc-400">
           Run it with: <code className="text-zinc-400">docker run -p 3000:3000 riimuru/consumet-api</code>
         </p>
       </Section>
@@ -439,7 +443,7 @@ export default function Settings() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Copy debug report</p>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-zinc-400">
               Sidecar status, port probes and recent logs — paste it into a bug report
             </p>
           </div>
@@ -447,7 +451,7 @@ export default function Settings() {
             <Bug className="h-3.5 w-3.5" /> {copyingReport ? 'Collecting...' : 'Copy report'}
           </Button>
         </div>
-        <p className="text-xs text-zinc-600">
+        <p className="text-xs text-zinc-400">
           Logs live in <code className="text-zinc-400">%APPDATA%\KitaWatch\logs</code>. Launch
           the app with <code className="text-zinc-400">--debug</code> to keep sidecar windows
           visible and raise log verbosity.
@@ -458,7 +462,7 @@ export default function Settings() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm text-zinc-300">Clear local data</p>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-zinc-400">
               Settings, My List, history and the AniList login token
             </p>
           </div>

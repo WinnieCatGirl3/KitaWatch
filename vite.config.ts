@@ -19,5 +19,13 @@ export default defineConfig({
   },
   build: {
     target: 'es2021',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'supabase': ['@supabase/supabase-js'],
+        },
+      },
+    },
   },
 });

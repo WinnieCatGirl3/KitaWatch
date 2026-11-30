@@ -25,7 +25,7 @@ function LegalPage({ title, updated, sections }: { title: string; updated: strin
           </section>
         ))}
       </div>
-      <p className="text-xs text-zinc-600">
+      <p className="text-xs text-zinc-400">
         Questions? <Link to="/settings" className="text-accent-400 hover:underline">Contact via Settings</Link> or
         email <span className="text-zinc-400">kitacontact@protonmail.com</span>.
       </p>

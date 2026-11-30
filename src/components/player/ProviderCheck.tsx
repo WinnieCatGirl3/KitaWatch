@@ -31,7 +31,7 @@ export default function ProviderCheck({ animeId, title, episode = 1 }: Props) {
         </Button>
       </div>
       {!results && !running && (
-        <p className="text-xs text-zinc-600">
+        <p className="text-xs text-zinc-400">
           Probe every backend for this anime — see who actually carries it.
         </p>
       )}

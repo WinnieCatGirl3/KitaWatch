@@ -25,7 +25,6 @@ export const PROVIDER_PRIORITY = [
   'senshi',
   'animedunya',
   // standalone providers
-  'anify',
   'anikage',
   '1anime',
   'consumet',
@@ -191,7 +190,7 @@ export const useSettingsStore = create<SettingsState>()(
       // Rich presence is on by default and always uses KitaWatch's own
       // Discord application — users never need a Developer Portal app.
       discordRichPresence: true,
-      discordAppId: '1553307716758536202',
+      discordAppId: import.meta.env.VITE_DISCORD_APP_ID || '1553307716758536202',
       setThemeAccent: (themeAccent) => set({ themeAccent }),
       setThemeStyle: (themeStyle) => set({ themeStyle }),
       setDefaultQuality: (defaultQuality) => set({ defaultQuality }),
@@ -251,7 +250,7 @@ export const useSettingsStore = create<SettingsState>()(
         if (version < 5) {
           // Rich presence became built-in: lock to the shared KitaWatch
           // Discord application ID so no user needs their own app.
-          if (!s.discordAppId) s.discordAppId = '1553307716758536202';
+          if (!s.discordAppId) s.discordAppId = import.meta.env.VITE_DISCORD_APP_ID || '1553307716758536202';
           if (s.discordRichPresence == null) s.discordRichPresence = true;
         }
         // v6 introduced updateAdultProgress (AniList progress for H titles).

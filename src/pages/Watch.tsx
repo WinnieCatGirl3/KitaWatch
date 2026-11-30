@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Layers, LoaderCircle } from 'lucide-react';
 import PageContainer from '@/components/layout/PageContainer';
-import VideoPlayer from '@/components/player/VideoPlayer';
+const VideoPlayer = lazy(() => import('@/components/player/VideoPlayer'));
 import TorrentPanel from '@/components/player/TorrentPanel';
 import ProviderCheck from '@/components/player/ProviderCheck';
 import WatchStatusControl from '@/components/player/WatchStatusControl';
@@ -211,7 +211,8 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
       : totalEpisodes == null || epNum < totalEpisodes;
 
   const httpPlayer = activeSource && (
-    <VideoPlayer
+    <Suspense fallback={null}>
+      <VideoPlayer
       key={sourceKey(activeSource)}
       source={activeSource}
       animeId={id!}
@@ -227,6 +228,7 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
       }}
       onEnded={() => navigate(`/watch/${id}/${epNum + 1}`)}
     />
+    </Suspense>
   );
 
   const torrentSource: StreamSource | null = torrent && {
@@ -237,7 +239,8 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
   };
 
   const torrentPlayer = torrentSource && (
-    <VideoPlayer
+    <Suspense fallback={null}>
+      <VideoPlayer
       key={`torrent-${torrentSource.url}`}
       source={torrentSource}
       animeId={id!}
@@ -248,6 +251,7 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
       onFatal={() => setTorrent(null)}
       onEnded={() => navigate(`/watch/${id}/${epNum + 1}`)}
     />
+    </Suspense>
   );
 
   // Maintain a local, platform-specific list only when the user opts in and
@@ -270,7 +274,7 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
           title={isDeadPill ? 'Unresponsive' : undefined}
           className={`flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-xs ring-1 transition ${
             isDeadPill
-              ? 'cursor-not-allowed bg-ink-900 text-zinc-600 ring-white/5 line-through'
+              ? 'cursor-not-allowed bg-ink-900 text-zinc-400 ring-white/5 line-through'
               : isActive
                 ? 'bg-accent-600/20 text-accent-300 ring-accent-500/50'
                 : 'bg-ink-850 text-zinc-400 ring-white/10 hover:text-zinc-100'
@@ -357,7 +361,7 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
               ) : (
                 <span className="font-semibold text-white">Unknown anime</span>
               )}
-              <span className="mx-2 text-zinc-600">·</span>
+              <span className="mx-2 text-zinc-400">·</span>
               Episode {epNum}
               {episodeByNumber.get(epNum)?.title && (
                 <span className="text-zinc-400"> — {episodeByNumber.get(epNum)?.title}</span>
@@ -399,7 +403,7 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
               <span className="ml-1.5 tabular-nums text-zinc-500">{loadSeconds}s</span>
             )}
           </p>
-          <p className="text-xs text-zinc-600">
+          <p className="text-xs text-zinc-400">
             {loadSeconds < 8
               ? `Checking Kuhi, AniKage and other providers for episode ${epNum}`
               : 'The fastest provider is still scraping — this can take up to ~20s the first time'}
@@ -540,7 +544,7 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
             })}
           </div>
           {info.data?.nextAiringEpisode != null && info.data?.nextAiringAt != null && (
-            <p className="mt-3 text-xs text-zinc-600">
+            <p className="mt-3 text-xs text-zinc-400">
               Episode {info.data.nextAiringEpisode} airs{' '}
               {new Date(info.data.nextAiringAt * 1000).toLocaleString()}.
             </p>
@@ -580,12 +584,12 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
                   {live.length}
                 </span>
               </h2>
-              <p className="mt-1 text-xs text-zinc-600">
+              <p className="mt-1 text-xs text-zinc-400">
                 Choose a source, then press Remember to prefer its provider for future {audio.toUpperCase()} episodes. Press Preferred again to clear it.
               </p>
             </div>
             {dead.length > 0 && (
-              <span className="text-xs text-zinc-600">
+              <span className="text-xs text-zinc-400">
                 {dead.length} unresponsive
               </span>
             )}

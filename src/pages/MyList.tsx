@@ -24,7 +24,8 @@ function ManageableCard({
       <button
         onClick={onRemove}
         title="Remove from this list"
-        className="absolute right-2 top-2 z-10 hidden rounded-full bg-black/70 p-1.5 text-zinc-300 ring-1 ring-white/20 transition hover:bg-red-600/80 hover:text-white group-hover:block"
+        aria-label="Remove from this list"
+        className="absolute right-2 top-2 z-10 hidden rounded-full bg-black/70 p-1.5 text-zinc-300 ring-1 ring-white/20 transition hover:bg-red-600/80 hover:text-white group-hover:block focus-visible:block"
       >
         <X className="h-3.5 w-3.5" />
       </button>
@@ -98,9 +99,10 @@ export default function MyList() {
                 if (e.key === 'Escape') setNaming(null);
               }}
               placeholder="List name…"
+              aria-label="List name"
               className="w-36 rounded-full bg-ink-800 px-3 py-1.5 text-sm text-zinc-200 ring-1 ring-accent-500/60 focus:outline-none"
             />
-            <button onClick={submitName} className="text-emerald-400 hover:text-emerald-300" title="Create">
+            <button onClick={submitName} className="text-emerald-400 hover:text-emerald-300" title="Create" aria-label="Create">
               <Check className="h-4 w-4" />
             </button>
           </span>
@@ -169,9 +171,9 @@ export default function MyList() {
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-4 rounded-2xl bg-ink-900 py-20 ring-1 ring-white/5">
           {effectiveId === FAVORITES_ID ? (
-            <Bookmark className="h-12 w-12 text-zinc-700" />
+            <Bookmark className="h-12 w-12 text-zinc-500" />
           ) : (
-            <ListPlus className="h-12 w-12 text-zinc-700" />
+            <ListPlus className="h-12 w-12 text-zinc-500" />
           )}
           <div className="text-center">
             <p className="font-semibold text-zinc-300">

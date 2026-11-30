@@ -219,7 +219,7 @@ export default function Leaderboard() {
             {profileError}
           </p>
         )}
-        <div className="mt-4 flex items-center gap-2 border-t border-white/5 pt-3 text-[11px] text-zinc-600">
+        <div className="mt-4 flex items-center gap-2 border-t border-white/5 pt-3 text-[11px] text-zinc-400">
           {leaderboardVisible ? <Eye className="h-3.5 w-3.5 text-emerald-400" /> : <EyeOff className="h-3.5 w-3.5" />}
           {leaderboardVisible
             ? 'Your profile can appear in public leaderboard results.'
@@ -309,7 +309,7 @@ export default function Leaderboard() {
         </div>
       ) : entries.length === 0 ? (
         <div className="flex flex-col items-center rounded-2xl border border-white/5 bg-ink-900/60 px-5 py-14 text-center">
-          <Trophy className="h-10 w-10 text-zinc-700" />
+          <Trophy className="h-10 w-10 text-zinc-500" />
           <h3 className="mt-3 font-semibold text-zinc-300">No rankings yet</h3>
           <p className="mt-1 max-w-md text-sm text-zinc-500">
             {metric === 'episodes'

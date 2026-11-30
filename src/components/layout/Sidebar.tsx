@@ -149,7 +149,7 @@ export default function Sidebar() {
           </a>
         </div>
         <Disclaimer />
-        <p className="text-[10px] uppercase tracking-widest text-zinc-700">
+        <p className="text-[10px] uppercase tracking-widest text-zinc-500">
           v4.3.1
         </p>
       </div>

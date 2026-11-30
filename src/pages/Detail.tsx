@@ -103,12 +103,14 @@ function ListPicker({ anime }: { anime: AnimeSummary }) {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="New list name…"
+              aria-label="New list name"
               className="min-w-0 flex-1 rounded-lg bg-ink-800 px-2.5 py-1.5 text-sm text-zinc-200 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-500/60"
             />
             <button
               type="submit"
               className="rounded-lg bg-accent-600 px-2.5 text-sm text-white transition hover:bg-accent-500"
               title="Create list and add"
+              aria-label="Create list and add"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -339,7 +341,7 @@ export default function Detail() {
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center px-2 text-center text-[11px] text-zinc-600">
+                      <div className="flex h-full items-center justify-center px-2 text-center text-[11px] text-zinc-400">
                         Episode artwork unavailable
                       </div>
                     )}
@@ -384,7 +386,7 @@ export default function Detail() {
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-xs text-zinc-600">
+                      <div className="flex h-full items-center justify-center text-xs text-zinc-400">
                         No cover
                       </div>
                     )}

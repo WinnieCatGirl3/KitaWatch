@@ -17,7 +17,7 @@ export default function ErrorState({
 }: Props) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-ink-900 p-6 text-center ring-1 ring-white/5 sm:p-10">
-      <WifiOff className="h-9 w-9 text-zinc-600 sm:h-10 sm:w-10" />
+      <WifiOff className="h-9 w-9 text-zinc-400 sm:h-10 sm:w-10" />
       <p className="font-semibold text-zinc-200">{title}</p>
       {message && <p className="max-w-sm text-sm text-zinc-500">{message}</p>}
       {details && details.length > 0 && (

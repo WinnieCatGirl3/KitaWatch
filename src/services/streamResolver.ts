@@ -188,7 +188,6 @@ async function resolveStreamsInner(
   // undefined on F5 reload (empty cache), which would wrongly race all
   // providers for H titles.
   const adult = isAdult ?? peekAnimeInfo(String(animeId))?.isAdult === true;
-  console.log(`[streamResolver] animeId=${animeId} isAdult param=${isAdult} peek=${peekAnimeInfo(String(animeId))?.isAdult} adult=${adult} attempts=${adult ? 1 : 'all'}`);
 
   const attempts: Attempt[] = [
     // Adult titles: ONLY the dedicated H provider via the anime-api sidecar.

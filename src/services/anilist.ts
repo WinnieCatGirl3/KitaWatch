@@ -4,7 +4,7 @@ import { DEFAULT_REDIRECT } from '@/stores/authStore';
 
 const API_URL = 'https://graphql.anilist.co';
 /** Public OAuth client ID — identifies the app; users still log in with THEIR account. */
-export const ANILIST_CLIENT_ID = '34664';
+export const ANILIST_CLIENT_ID = import.meta.env.VITE_ANILIST_CLIENT_ID || '34664';
 export const OAUTH_AUTHORIZE = 'https://anilist.co/api/v2/oauth/authorize';
 /** Redirect URI — must exactly match the AniList client's registered URL. */
 export function getRedirectUri(): string {

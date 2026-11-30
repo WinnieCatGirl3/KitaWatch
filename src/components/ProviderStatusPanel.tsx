@@ -114,7 +114,7 @@ export default function ProviderStatusPanel() {
         </p>
       )}
 
-      <p className="mt-4 text-xs text-zinc-600">
+      <p className="mt-4 text-xs text-zinc-400">
         {checkedAt ? `Last checked ${new Date(checkedAt).toLocaleTimeString()} · ` : ''}
         These are the providers reported by Kuhi’s status endpoint, not a guarantee that every anime or episode will play.
       </p>

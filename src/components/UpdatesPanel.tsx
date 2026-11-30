@@ -95,7 +95,7 @@ export default function UpdatesPanel() {
       </button>
       {message && <p className="text-xs text-accent-300 mt-2">{message}</p>}
       {!accessToken && (
-        <p className="text-xs text-zinc-600 mt-2">Log in with AniList above to use list import.</p>
+        <p className="text-xs text-zinc-400 mt-2">Log in with AniList above to use list import.</p>
       )}
       {lists.length > 0 && (
         <div className="mt-3 space-y-2">
@@ -120,7 +120,7 @@ export default function UpdatesPanel() {
                           onError={(e) => ((e.target as HTMLImageElement).style.visibility = 'hidden')}
                         />
                       ) : (
-                        <span className="flex h-8 w-6 shrink-0 items-center justify-center rounded bg-ink-700 text-[8px] text-zinc-600">
+                        <span className="flex h-8 w-6 shrink-0 items-center justify-center rounded bg-ink-700 text-[8px] text-zinc-400">
                           <Tv className="h-3 w-3" />
                         </span>
                       )}

@@ -250,9 +250,6 @@ export const anivexa = {
             12_000,
           );
           const result = mapResult(env, provider, audio);
-          console.info(
-            `[Anivexa] ${provider}: ${result.streams.length} playable stream(s)`,
-          );
           return { provider, result };
         } catch (e) {
           console.warn(`[Anivexa] ${provider} failed:`, e instanceof Error ? e.message : String(e));
@@ -278,10 +275,6 @@ export const anivexa = {
       streams.push(...result.streams);
       if (subtitles.length === 0) subtitles.push(...result.subtitles);
     }
-
-    console.info(
-      `[Anivexa] summary for AniList ${anilistId} ep ${episode}: ${streams.length} stream(s), ${failed.length} failed, ${empty.length} empty`,
-    );
 
     if (streams.length === 0) {
       const details = [

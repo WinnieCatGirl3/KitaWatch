@@ -139,7 +139,7 @@ export default function SystemCheckPanel() {
         ))}
       </div>
 
-      <p className="mt-4 text-xs text-zinc-600">
+      <p className="mt-4 text-xs text-zinc-400">
         {checkedAt ? `Last checked ${new Date(checkedAt).toLocaleTimeString()} · ` : ''}
         A passing connection check confirms the endpoint responded; it does not guarantee every provider or episode is playable.
       </p>

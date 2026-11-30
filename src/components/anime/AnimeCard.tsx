@@ -22,7 +22,7 @@ function AnimeCard({ anime, index = 0, href, badge, onRemove }: Props) {
   // a card without a real ID can't navigate anywhere useful.
   if (!anime.id) {
     return (
-      <div className="rounded-xl bg-ink-800 p-3 text-xs text-zinc-600 ring-1 ring-white/5">
+      <div className="rounded-xl bg-ink-800 p-3 text-xs text-zinc-400 ring-1 ring-white/5">
         {anime.title} (missing ID)
       </div>
     );
@@ -40,7 +40,7 @@ function AnimeCard({ anime, index = 0, href, badge, onRemove }: Props) {
               className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-xs text-zinc-600">
+            <div className="flex h-full items-center justify-center text-xs text-zinc-400">
               No cover
             </div>
           )}

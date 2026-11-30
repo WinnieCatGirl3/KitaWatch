@@ -247,7 +247,7 @@ export default function App() {
         <ErrorBoundary>
           <Suspense
             fallback={
-              <div className="grid flex-1 place-items-center text-sm text-zinc-600">
+              <div className="grid flex-1 place-items-center text-sm text-zinc-400">
                 Loading…
               </div>
             }

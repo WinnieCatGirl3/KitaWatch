@@ -149,6 +149,7 @@ export default function Header() {
             if (e.key === 'Escape') setOpen(false);
           }}
           placeholder="Search anime..."
+          aria-label="Search anime"
           className="w-full rounded-full bg-ink-850 py-2 pl-9 pr-4 text-sm text-zinc-200 ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-accent-500/60"
         />
         {value && (
@@ -236,6 +237,8 @@ export default function Header() {
           <button
             onClick={() => setNotifOpen((v) => !v)}
             title="Notifications"
+            aria-label="Notifications"
+            aria-expanded={notifOpen}
             className={`relative flex h-9 w-9 items-center justify-center rounded-full transition ${
               notifOpen
                 ? 'bg-ink-850 text-accent-400'
@@ -259,6 +262,7 @@ export default function Header() {
                   disabled={notifLoading}
                   className="text-zinc-500 hover:text-accent-400 transition"
                   title="Refresh"
+                  aria-label="Refresh"
                 >
                   <RefreshCw className={`h-3 w-3 ${notifLoading ? 'animate-spin' : ''}`} />
                 </button>
@@ -412,7 +416,7 @@ export default function Header() {
                         <span className="mt-0.5 shrink-0">{icon}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-xs text-zinc-300">{text}</span>
-                          <span className="mt-0.5 block text-[9px] text-zinc-600">{timeAgo}</span>
+                          <span className="mt-0.5 block text-[9px] text-zinc-400">{timeAgo}</span>
                         </span>
                       </button>
                     );

@@ -174,27 +174,10 @@ function EmbedPlayer({ source, onFatal }: Pick<Props, 'source' | 'onFatal'>) {
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
           referrerPolicy="strict-origin-when-cross-origin"
           sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups allow-popups-to-escape-sandbox"
-          onLoad={(event) => {
+          onLoad={() => {
             setLoaded(true);
-            const frame = event.currentTarget;
-            console.info('[KitaWatch iframe debug] load event', {
-              src: frame.src,
-              host,
-              sandbox: frame.getAttribute('sandbox'),
-              allow: frame.getAttribute('allow'),
-              referrerPolicy: frame.referrerPolicy,
-              loadedAt: new Date().toISOString(),
-            });
           }}
-          onError={(event) => {
-            console.error('[KitaWatch iframe debug] iframe error event', {
-              src: event.currentTarget.src,
-              host,
-              sandbox: event.currentTarget.getAttribute('sandbox'),
-              allow: event.currentTarget.getAttribute('allow'),
-              referrerPolicy: event.currentTarget.referrerPolicy,
-              failedAt: new Date().toISOString(),
-            });
+          onError={() => {
             onFatal();
           }}
         />
@@ -941,7 +924,7 @@ function MediaPlayer({
               </label>
               <label className="flex flex-col gap-1">
                 <span className="flex justify-between text-xs text-zinc-300"><span>Text size</span><span>{subtitleFontSize}px</span></span>
-                <input type="range" min="14" max="40" step="2" value={subtitleFontSize} onChange={(event) => setSubtitleFontSize(Number(event.target.value))} className="w-full accent-purple-500" />
+                <input type="range" min="14" max="40" step="2" value={subtitleFontSize} onChange={(event) => setSubtitleFontSize(Number(event.target.value))} aria-label="Subtitle text size" className="w-full accent-purple-500" />
               </label>
               <label className="flex items-center justify-between gap-3">
                 <span>Text color</span>
@@ -949,7 +932,7 @@ function MediaPlayer({
               </label>
               <label className="flex flex-col gap-1">
                 <span className="text-xs text-zinc-300">Font</span>
-                <select value={subtitleFontFamily} onChange={(event) => setSubtitleFontFamily(event.target.value)} className="w-full rounded-md bg-zinc-800 px-3 py-2.5 text-white">
+                <select value={subtitleFontFamily} onChange={(event) => setSubtitleFontFamily(event.target.value)} aria-label="Subtitle font family" className="w-full rounded-md bg-zinc-800 px-3 py-2.5 text-white">
                   <option value="Arial, sans-serif">Arial</option>
                   <option value="Verdana, sans-serif">Verdana</option>
                   <option value="Tahoma, sans-serif">Tahoma</option>

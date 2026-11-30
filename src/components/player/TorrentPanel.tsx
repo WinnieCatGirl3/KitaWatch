@@ -68,6 +68,7 @@ export default function TorrentPanel({ animeTitle, onStream }: Props) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && search()}
+          aria-label="Torrent search query"
           className="min-w-0 flex-1 basis-40 rounded-lg bg-ink-800 px-3 py-2 text-sm text-zinc-200 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-500/60"
         />
         <Button variant="outline" size="sm" onClick={search} disabled={searching || !query.trim()}>
@@ -83,6 +84,7 @@ export default function TorrentPanel({ animeTitle, onStream }: Props) {
           target="_blank"
           rel="noreferrer"
           title="Open this search on nyaa.si in your browser"
+          aria-label="Open this search on nyaa.si in your browser"
           className="flex h-9 shrink-0 items-center justify-center rounded-lg bg-ink-800 px-3 text-xs text-zinc-300 ring-1 ring-white/10 transition hover:text-white hover:ring-accent-500/50"
         >
           <ExternalLink className="h-3.5 w-3.5" />
