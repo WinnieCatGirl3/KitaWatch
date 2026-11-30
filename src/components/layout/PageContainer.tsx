@@ -19,6 +19,7 @@ const PageContainer = forwardRef<HTMLElement, Props>(function PageContainer(
     // shifting every card 13px off-screen to the left.
     <main
       ref={ref}
+      id="main-content"
       className={`relative min-h-0 min-w-0 flex-1 space-y-8 overflow-y-auto overflow-x-hidden p-4 sm:p-6 page-enter ${className}`}
     >
       {children}

@@ -131,6 +131,28 @@ export default function App() {
 
   const { state: updater, install, dismiss } = useUpdater();
 
+  // Update document title on navigation
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      '/': 'KitaWatch — Home',
+      '/browse': 'KitaWatch — Browse',
+      '/my-list': 'KitaWatch — My List',
+      '/leaderboard': 'KitaWatch — Leaderboard',
+      '/settings': 'KitaWatch — Settings',
+      '/terms': 'KitaWatch — Terms',
+      '/privacy': 'KitaWatch — Privacy',
+      '/dmca': 'KitaWatch — DMCA',
+    };
+    const path = location.pathname;
+    if (path.startsWith('/anime/')) {
+      document.title = 'KitaWatch — Anime';
+    } else if (path.startsWith('/watch/')) {
+      document.title = 'KitaWatch — Watching';
+    } else {
+      document.title = titles[path] || 'KitaWatch';
+    }
+  }, [location.pathname]);
+
   useEffect(() => {
     const seenKey = `kitawatch:whats-new-seen:${APP_VERSION}`;
     try {
@@ -238,6 +260,12 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-ink-950 text-zinc-200 md:flex-row">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-ink-800 focus:px-3 focus:py-2 focus:text-sm focus:text-zinc-200 focus:ring-2 focus:ring-accent-500"
+      >
+        Skip to content
+      </a>
       <Sidebar />
       {/* min-h-0: without it the column's automatic minimum size lets it grow
           with the page content (measured 1734px in a 732px viewport on the

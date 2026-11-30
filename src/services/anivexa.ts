@@ -3,23 +3,14 @@ import type { AudioType, StreamSource, SubtitleTrack } from '@/types';
 import { classifySourceKind } from './sourceType';
 
 /** All 15 providers in Anivexa-API v2.2 (docs at GET /). */
-export const ANIVEXA_PROVIDERS = [
-  'mkissa',
-  'reanime',
-  'anikoto',
-  'animegg',
-  'anineko',
-  'anidbapp',
-  '2dhive',
-  'animenosub',
-  'anizone',
-  'aniwaves',
-  'anibd',
-  'senshi',
-  'kaa',
-  'animedunya',
-  'animeonsen',
-] as const;
+import { PROVIDER_PRIORITY } from '@/stores/settingsStore';
+
+// Anivexa providers are the subset of PROVIDER_PRIORITY that are Anivexa
+// sources (i.e. everything except the standalone providers).
+const STANDALONE = new Set(['anikage', '1anime', 'consumet', 'animepahe']);
+export const ANIVEXA_PROVIDERS = PROVIDER_PRIORITY.filter(
+  (p) => !STANDALONE.has(p),
+) as readonly string[];
 
 function base(): string {
   return useSettingsStore.getState().anivexaBaseUrl.replace(/\/$/, '');
