@@ -4,6 +4,7 @@ import {
   classifySourceKind,
   frameEmbedPolicy,
   isDirectMedia,
+  isRenderableSubtitleFormat,
   kindFromUrl,
   mediaResponseVerdict,
   subtitleFormat,
@@ -57,6 +58,19 @@ test('5. query strings and fragments do not hide or fake extensions', () => {
   assert.equal(kindFromUrl('javascript:alert(1)'), 'unknown');
   assert.equal(subtitleFormat('https://s.example/sub.srt?v=2'), 'srt');
   assert.equal(subtitleFormat('https://s.example/sub.ass?v=2'), 'ass');
+});
+
+test('5b. provider subtitle mappers keep every format a player can decode', () => {
+  // Regression: the Anivexa/AniKage mappers allowed only vtt/srt, so AniZone's
+  // ASS track was dropped before the player ever saw it - the source arrived
+  // with zero subtitles and no CC control, with nothing logged anywhere.
+  for (const fmt of ['vtt', 'srt', 'ass', 'ssa', 'VTT', ' ASS ']) {
+    assert.equal(isRenderableSubtitleFormat(fmt), true, fmt);
+  }
+  // Formats neither ArtPlayer nor libass can decode stay excluded.
+  for (const fmt of ['dfxp', 'ttml', 'txt', '', 'vtt?x=1']) {
+    assert.equal(isRenderableSubtitleFormat(fmt), false, fmt);
+  }
 });
 
 test('6/7. switching kinds dispatches to the right player component', () => {

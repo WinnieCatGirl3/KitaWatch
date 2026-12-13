@@ -174,3 +174,15 @@ body {
     --art-subtitle-font-size: 15px;
   }
 }
+
+/* --- JASSub (ASS/SSA) subtitle layer ------------------------------------
+ * JASSub inserts its canvas container directly after the <video> with
+ * `position: relative; z-index: auto`. ArtPlayer paints `.art-video` at
+ * z-index 10, so the canvas ended up BEHIND the video and every rendered
+ * subtitle was invisible (verified live: lifting the layer above the video
+ * made the text appear instantly). Sit between the poster (11) and
+ * ArtPlayer's own UI layers (native subtitle 20, danmaku 30, controls 60):
+ * subtitles stay visible without ever covering the UI. */
+.JASSUB {
+  z-index: 15;
+}

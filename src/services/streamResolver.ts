@@ -338,11 +338,23 @@ async function resolveStreamsInner(
   const mergeResult = (tagged: TaggedResult) => {
     if (!liveValue) return;
 
-    const seen = new Set(liveValue.streams.map((s) => s.url));
+    const seen = new Map(liveValue.streams.map((s) => [s.url, s]));
     let added = 0;
+    let enriched = 0;
     for (const s of tagged.result.streams) {
-      if (seen.has(s.url)) continue;
-      seen.add(s.url);
+      const existing = seen.get(s.url);
+      if (existing) {
+        // Same media from two providers (Kuhi and Anivexa both relay AniZone).
+        // The first arrival owns the slot, but if it carried no subtitle tracks
+        // and this one does, keep them — dropping the loser wholesale used to
+        // throw away the only subtitles the player would ever see.
+        if (!existing.subtitles?.length && s.subtitles?.length) {
+          existing.subtitles = s.subtitles;
+          enriched++;
+        }
+        continue;
+      }
+      seen.set(s.url, s);
       liveValue.streams.push(s);
       added++;
     }
@@ -361,7 +373,7 @@ async function resolveStreamsInner(
       liveValue.subtitles = tagged.result.subtitles;
     }
 
-    if (added > 0 || orderChanged) {
+    if (added > 0 || orderChanged || enriched > 0) {
       streamUpdates.dispatchEvent(
         new CustomEvent('update', { detail: `${animeId}|${episode}|${audio}` }),
       );

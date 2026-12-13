@@ -1,5 +1,6 @@
 import { proxyBase } from '@/lib/apiBase';
 import type { AudioType, StreamSource, SubtitleTrack } from '@/types';
+import { isRenderableSubtitleFormat } from './sourceType';
 
 /**
  * AniKage JSON API (https://anikage.cc/api/media/anime).
@@ -96,8 +97,11 @@ export const anikage = {
         if (subtitles.length === 0) {
           for (const sub of r.subtitles ?? []) {
             if (!sub.file) continue;
-            const fmt = sub.file.split('.').pop()?.toLowerCase() ?? '';
-            if (fmt !== 'vtt' && fmt !== 'srt') continue;
+            // Query-safe: CDN subtitle URLs carry tokens, so a naive split('.')
+            // would yield "ass?token=1" and drop a perfectly good ASS track.
+            const path = sub.file.split(/[?#]/)[0];
+            const fmt = path.split('.').pop()?.toLowerCase() ?? '';
+            if (!isRenderableSubtitleFormat(fmt)) continue;
             subtitles.push({ url: sub.file, lang: sub.label ?? 'sub' });
           }
         }

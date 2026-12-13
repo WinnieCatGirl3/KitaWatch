@@ -15,57 +15,53 @@ import { getForwardPlaybackDelta } from '@/services/watchTime';
 import { peekAnimeInfo } from '@/services/info';
 import { classifySourceKind, isDirectMedia, subtitleFormat } from '@/services/sourceType';
 import { sanitizeSubtitleMarkup } from '@/services/subtitleMarkup';
+import JASSUB from 'jassub';
+import jassubWorkerUrl from 'jassub/dist/jassub-worker.js?url';
+import jassubWasmUrl from 'jassub/dist/jassub-worker.wasm?url';
+import jassubModernWasmUrl from 'jassub/dist/jassub-worker-modern.wasm?url';
+import jassubFontUrl from 'jassub/dist/default.woff2?url';
 
-/* ASS subtitles via JASSub (libass WASM), loaded from CDN only when needed. */
-const JASSUB_BASE = 'https://cdn.jsdelivr.net/npm/jassub@1/dist/';
-let jassubLoader: Promise<void> | null = null;
-
-function loadJassub(): Promise<void> {
-  if (!jassubLoader) {
-    // jassub is not an npm dependency (it was never installed) 窶・load the
-    // UMD build from the CDN at runtime instead of importing it, so the
-    // bundler never has to resolve it. Failure rejects and the caller
-    // falls back to "no subtitles".
-    jassubLoader = new Promise<void>((resolve, reject) => {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = `${JASSUB_BASE}jassub.css`;
-      document.head.appendChild(link);
-      const script = document.createElement('script');
-      script.src = `${JASSUB_BASE}jassub.js`;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error('jassub CDN load failed'));
-      document.head.appendChild(script);
-    }).then(() => {
-      const w = window as unknown as { JASSub?: unknown };
-      if (w.JASSub) {
-        (Artplayer as unknown as { JASSub: unknown }).JASSub = w.JASSub;
-      }
-    });
-  }
-  return jassubLoader;
+/**
+ * Start a libass renderer for an ASS/SSA track.
+ *
+ * The library and its worker/wasm/font assets are bundled instead of pulled
+ * from a CDN: the old loader asked for `jassub.js` and `jassub.css`, files the
+ * package does not ship (it publishes `jassub.es.js`/`jassub.umd.js` and no
+ * stylesheet), so `window.JASSub` stayed undefined and the plugin returned
+ * without ever rendering anything. Bundling is required anyway — browsers
+ * reject cross-origin `new Worker()` URLs, which is what a CDN worker would be.
+ *
+ * The bundled font matters too: libass falls back to 'liberation sans' for
+ * fonts the subtitle file references but does not embed, and the library's
+ * default `./default.woff2` 404s once the worker ships under a hashed name.
+ */
+function createAssRenderer(video: HTMLVideoElement, subContent: string): JASSUB {
+  return new JASSUB({
+    video,
+    subContent,
+    workerUrl: jassubWorkerUrl,
+    wasmUrl: jassubWasmUrl,
+    modernWasmUrl: jassubModernWasmUrl,
+    availableFonts: { 'liberation sans': jassubFontUrl },
+  });
 }
 
-function jassubPlugin(subUrl: string) {
-  return function (this: Artplayer) {
-    const { JASSub } = Artplayer as unknown as {
-      JASSub?: new (...args: unknown[]) => { destroy(): void };
-    };
-    if (!JASSub) return;
-    const option = this.option as unknown as { video: HTMLVideoElement };
-    const renderer = new JASSub({
-      video: option.video,
-      subUrl,
-      workerUrl: `${JASSUB_BASE}jassub-worker.js`,
-      wasmUrl: `${JASSUB_BASE}jassub-worker.wasm`,
-      legacyWasmUrl: `${JASSUB_BASE}jassub-worker-legacy.js`,
-      offscreenRender: false,
-      onError: () => {},
-    });
-    Object.defineProperty(this, 'destroy', {
-      value: () => renderer.destroy(),
-    });
-  };
+/**
+ * Show or hide the libass canvas layer.
+ *
+ * Visibility is toggled on the layer, NEVER via freeTrack()/setTrack():
+ * with jassub 1.8.8 freeTrack() clears the canvas, but a later setTrack()
+ * never paints again - the worker keeps answering `demand` renders with an
+ * empty frame (verified live: 24 demand messages, zero painted pixels).
+ * The first subtitle on/off toggle therefore used to kill ASS subtitles
+ * for the rest of the session. Keeping the track loaded and hiding the
+ * layer restores subtitles on the very next video frame.
+ */
+function setAssLayerVisible(renderer: JASSUB, visible: boolean) {
+  // The layer is JASSub's private container div (class "JASSUB"); the
+  // library exposes no public accessor and the dependency is pinned.
+  const layer = (renderer as unknown as { _canvasParent?: HTMLElement })._canvasParent;
+  if (layer) layer.style.display = visible ? '' : 'none';
 }
 
 interface Props {
@@ -265,6 +261,13 @@ function MediaPlayer({
   onFatal,
 }: Props & { kind: 'hls' | 'mp4' }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // libass renderer for the current ASS/SSA track, if any, plus the raw file
+  // text it was fed and whether that track is currently handed to libass.
+  // `active` makes the visibility/switch handlers below idempotent: they must
+  // not re-send the file on every unrelated re-render. Kept in a ref because
+  // ArtPlayer's own `subtitle.show` only affects its native VTT/SRT track —
+  // libass exposes no visibility flag, only free/setTrack.
+  const assRendererRef = useRef<{ renderer: JASSUB; text: string } | null>(null);
   const [art, setArt] = useState<Artplayer | null>(null);
   const [subtitleSettingsHost, setSubtitleSettingsHost] = useState<HTMLElement | null>(null);
   const [subtitleSettingsOpen, setSubtitleSettingsOpen] = useState(false);
@@ -323,6 +326,8 @@ function MediaPlayer({
     let hls: Hls | null = null;
     let instance: Artplayer | null = null;
     let subBlobUrl: string | null = null;
+    // Raw ASS/SSA text for libass; null until the fetch above succeeds.
+    let assText: string | null = null;
     let failed = false;
     // AniList progress should update when a viewer reaches 80% of an episode,
     // not only when the media emits its ended event.
@@ -359,21 +364,28 @@ function MediaPlayer({
     const init = async () => {
       // Subtitles: remote subtitle hosts are usually CORS-locked, and a failed
       // subtitle fetch used to crash the entire player. Pull the first track
-      // into a blob URL (direct first, local proxy as fallback) so a failure
-      // just means "no subtitles" 窶・the video still plays.
-      if (sub && subType && subType !== 'ass') {
+      // into memory (direct first, local proxy as fallback) so a failure
+      // just means "no subtitles" — the video still plays. VTT/SRT become a
+      // blob URL for ArtPlayer's own track loader; ASS keeps its raw text for
+      // libass, which parses the file itself.
+      if (sub && subType) {
         // Second candidate goes through the playback proxy (no host
-        // allowlist), not /cors 窶・subtitle CDNs like dragonatepizza.online
+        // allowlist), not /cors — subtitle CDNs like dragonatepizza.online
         // rotate hosts exactly like segment CDNs do and would 403 on the
         // /cors allowlist.
         for (const candidate of [sub.url, proxy.segment(sub.url)]) {
           try {
             const res = await fetch(candidate);
             if (res.ok) {
-              const safeText = sanitizeSubtitleMarkup(await res.text());
+              const text = await res.text();
               if (cancelled) return;
-              const blobType = subType === 'srt' ? 'application/x-subrip' : 'text/vtt';
-              subBlobUrl = URL.createObjectURL(new Blob([safeText], { type: blobType }));
+              if (subType === 'ass') {
+                assText = text;
+              } else {
+                const safeText = sanitizeSubtitleMarkup(text);
+                const blobType = subType === 'srt' ? 'application/x-subrip' : 'text/vtt';
+                subBlobUrl = URL.createObjectURL(new Blob([safeText], { type: blobType }));
+              }
               break;
             }
           } catch {
@@ -381,7 +393,8 @@ function MediaPlayer({
           }
           if (cancelled) return;
         }
-        if (!subBlobUrl && sub) setSubtitleNotice(`Could not load subtitles: ${sub.lang || 'default track'}.`);
+        const loaded = subType === 'ass' ? assText !== null : subBlobUrl !== null;
+        if (!loaded && sub) setSubtitleNotice(`Could not load subtitles: ${sub.lang || 'default track'}.`);
       }
 
       if (cancelled || !containerRef.current) return;
@@ -535,15 +548,34 @@ function MediaPlayer({
       document.addEventListener('keydown', onPlayerKeyDown);
       disposers.push(() => document.removeEventListener('keydown', onPlayerKeyDown));
 
-      // ASS subtitles: render via JASSub (native tracks only do VTT/SRT)
-      if (sub && subType === 'ass') {
-        loadJassub()
-          .then(() => {
-            if (!cancelled) player.plugins.add(jassubPlugin(proxy.cors(sub.url)));
-          })
-          .catch(() => {
-            setSubtitleNotice('Could not load ASS/SSA subtitles. Try another track or source.');
+      // ASS subtitles: ArtPlayer only understands VTT/SRT tracks, so libass
+      // renders these on its own canvas. Created after the player so the video
+      // element exists, and torn down from `disposers` — those run before
+      // ArtPlayer's own teardown, while the video is still in the DOM (JASSub
+      // detaches its canvas from the video's parent).
+      if (assText !== null && !cancelled) {
+        try {
+          const renderer = createAssRenderer(player.video, assText);
+          renderer.addEventListener('error', () => {
+            if (!cancelled) {
+              setSubtitleNotice('Could not render ASS/SSA subtitles. Try another track or source.');
+            }
           });
+          assRendererRef.current = { renderer, text: assText };
+          // The visibility effect has already run by the time the async
+          // ASS fetch resolves, so the initial on/off state is applied here.
+          setAssLayerVisible(renderer, useSettingsStore.getState().subtitleEnabled);
+          disposers.push(() => {
+            try {
+              renderer.destroy();
+            } catch {
+              /* player teardown may already have detached the canvas */
+            }
+            if (assRendererRef.current?.renderer === renderer) assRendererRef.current = null;
+          });
+        } catch {
+          setSubtitleNotice('Could not load ASS/SSA subtitles. Try another track or source.');
+        }
       }
 
       // Fatal error on direct mp4 files too
@@ -763,7 +795,13 @@ function MediaPlayer({
     } catch {
       setSubtitleNotice('Subtitle styling is unavailable for this stream.');
     }
-  }, [art, subtitleEnabled, subtitleFontSize, subtitleColor, subtitleFontFamily, subtitleBold, subtitleOutline]);
+    // libass renders on its own canvas, which `art.subtitle.show` never
+    // reaches - toggle the layer itself (see setAssLayerVisible for why the
+    // track is never freed). libass takes its styling from the ASS file, so
+    // the appearance settings above apply only to the native VTT/SRT track.
+    const ass = assRendererRef.current;
+    if (ass) setAssLayerVisible(ass.renderer, subtitleEnabled && selectedSubtitleIndex === 0);
+  }, [art, subtitleEnabled, selectedSubtitleIndex, subtitleFontSize, subtitleColor, subtitleFontFamily, subtitleBold, subtitleOutline]);
 
   // Load the selected track through the direct URL first, then the local
   // playback proxy. Blob URLs avoid cross-origin subtitle requests and work
@@ -775,9 +813,18 @@ function MediaPlayer({
     if (!track) return;
     const type = subtitleFormat(track.url);
     if (type === 'ass') {
-      if (selectedSubtitleIndex !== 0) setSubtitleNotice('Switching to another ASS/SSA track is not supported yet.');
+      // The ASS track stays loaded in libass; the visibility effect shows or
+      // hides the layer when the selection moves (freeTrack()+setTrack()
+      // never repaints - see setAssLayerVisible), so there is nothing to
+      // hand back here.
+      if (selectedSubtitleIndex !== 0) {
+        setSubtitleNotice('Switching to another ASS/SSA track is not supported yet.');
+      }
       return;
     }
+    // A non-ASS track took over: the visibility effect hides the libass
+    // layer as soon as the selection leaves the ASS track, and the track
+    // itself stays loaded so switching back keeps working.
     let cancelled = false;
     let blobUrl: string | null = null;
     const loadTrack = async () => {

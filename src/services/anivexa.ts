@@ -1,6 +1,6 @@
 import { anivexaBase as base, proxyBase } from '@/lib/apiBase';
 import type { AudioType, StreamSource, SubtitleTrack } from '@/types';
-import { classifySourceKind } from './sourceType';
+import { classifySourceKind, isRenderableSubtitleFormat } from './sourceType';
 
 /** All 15 providers in Anivexa-API v2.2 (docs at GET /). */
 import { PROVIDER_PRIORITY } from '@/stores/settingsStore';
@@ -133,7 +133,7 @@ function mapResult(env: WatchEnvelope, provider: string, audio: AudioType): Aniv
           fmt = '';
         }
       }
-      if (fmt !== 'vtt' && fmt !== 'srt') continue;
+      if (!isRenderableSubtitleFormat(fmt)) continue;
       sourceSubtitles.push({ url: sub.url, lang: sub.label ?? sub.srclang ?? 'sub' });
     }
 

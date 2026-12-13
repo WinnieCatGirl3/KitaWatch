@@ -123,6 +123,22 @@ export function subtitleFormat(raw: string): 'ass' | 'srt' | 'vtt' {
 }
 
 /**
+ * Container formats a player can actually decode: ArtPlayer parses VTT/SRT
+ * natively, libass (JASSub) parses ASS/SSA. Providers also hand over formats
+ * neither renderer understands (DFXP, bare text) - those must be dropped so
+ * the player never advertises a track it cannot show.
+ *
+ * Provider mappers used to allow only vtt/srt, which silently stripped the
+ * ASS track AniZone ships: the source then reached the player with zero
+ * subtitles and no way to notice why.
+ */
+const RENDERABLE_SUBTITLE_FORMATS = new Set(['vtt', 'srt', 'ass', 'ssa']);
+
+export function isRenderableSubtitleFormat(fmt: string): boolean {
+  return RENDERABLE_SUBTITLE_FORMATS.has(fmt.trim().toLowerCase());
+}
+
+/**
  * Verdict on a probe response for a source of the given kind.
  *  true      -> evidence that media is really there
  *  false     -> evidence it is not (an HTML page, or a failed HLS proxy request)
