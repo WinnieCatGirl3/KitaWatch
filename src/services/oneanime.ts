@@ -17,7 +17,10 @@ async function get<T>(path: string): Promise<T> {
   let lastError = 'Request failed';
 
   try {
-    const res = await fetch(url);
+    // 15s hard timeout: 1anime sometimes accepts and never answers, and a
+    // hung provider must not block the resolver race (the watch page would
+    // keep showing the previous audio mode's sources forever).
+    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
 
     if (res.ok) return (await res.json()) as T;
 
@@ -29,6 +32,7 @@ async function get<T>(path: string): Promise<T> {
   try {
     const res = await fetch(
       `${proxyBase()}/cors?u=${encodeURIComponent(url)}`,
+      { signal: AbortSignal.timeout(15_000) },
     );
 
     if (!res.ok) {

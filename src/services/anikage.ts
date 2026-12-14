@@ -19,14 +19,16 @@ async function get<T>(path: string): Promise<T> {
   // anikage.cc sends no CORS headers, so a direct fetch from the WebView is
   // ALWAYS blocked — and still counts against their rate limiter. Go
   // straight through the local proxy instead of wasting a doomed request.
-  let res = await fetch(
-    `${proxyBase()}/cors?u=${encodeURIComponent(url)}&ref=${encodeURIComponent(ORIGIN)}`,
-  );
+  // 15s hard timeout: the proxy sometimes accepts and never answers, and a
+  // hung provider must not block the resolver race.
+  const doFetch = () =>
+    fetch(`${proxyBase()}/cors?u=${encodeURIComponent(url)}&ref=${encodeURIComponent(ORIGIN)}`, {
+      signal: AbortSignal.timeout(15_000),
+    });
+  let res = await doFetch();
   if (res.status === 429) {
     await sleep(2500); // rate-limited — back off and try once more
-    res = await fetch(
-      `${proxyBase()}/cors?u=${encodeURIComponent(url)}&ref=${encodeURIComponent(ORIGIN)}`,
-    );
+    res = await doFetch();
   }
   if (!res.ok) throw new Error(`AniKage responded ${res.status}`);
   return (await res.json()) as T;

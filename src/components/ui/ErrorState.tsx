@@ -7,6 +7,9 @@ interface Props {
   /** Optional per-step failure reasons (e.g. one per provider). */
   details?: string[];
   onRetry?: () => void;
+  /** Optional recovery action next to Retry (e.g. "Switch to Sub"). */
+  actionLabel?: string;
+  onAction?: () => void;
 }
 
 export default function ErrorState({
@@ -14,6 +17,8 @@ export default function ErrorState({
   message,
   details,
   onRetry,
+  actionLabel,
+  onAction,
 }: Props) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-ink-900 p-6 text-center ring-1 ring-white/5 sm:p-10">
@@ -29,10 +34,19 @@ export default function ErrorState({
           ))}
         </div>
       )}
-      {onRetry && (
-        <Button variant="outline" size="md" onClick={onRetry}>
-          <RotateCcw className="h-4 w-4" /> Retry
-        </Button>
+      {(onRetry || onAction) && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {onAction && (
+            <Button variant="primary" size="md" onClick={onAction}>
+              {actionLabel ?? 'Continue'}
+            </Button>
+          )}
+          {onRetry && (
+            <Button variant="outline" size="md" onClick={onRetry}>
+              <RotateCcw className="h-4 w-4" /> Retry
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );

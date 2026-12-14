@@ -154,6 +154,16 @@ async function resolveStreamsInner(
     return r;
   };
 
+  // In dub mode only dubbed sources may ever be published. AniKage answers a
+  // dub request with its SUB servers whenever the episode has no dub (it
+  // falls back to the first available language), which used to start a
+  // Japanese stream while the Dub tab was selected — or silently occupy the
+  // race so the "no dubbed version" feedback never appeared. Streams without
+  // an audio label pass through: every provider we ship labels its streams,
+  // this only guards against one that does not.
+  const wantsDub = audio === 'dub';
+  const audioOk = (s: StreamSource) => !wantsDub || s.audio !== 'sub';
+
   // Pre-play probing: providers return URLs that often 403/500 on playback.
   // Verify unprobed streams in the background; dead ones sink to the bottom
   // of the list and the page re-renders via streamUpdates. Overlapping passes
@@ -342,6 +352,7 @@ async function resolveStreamsInner(
     let added = 0;
     let enriched = 0;
     for (const s of tagged.result.streams) {
+      if (!audioOk(s)) continue;
       const existing = seen.get(s.url);
       if (existing) {
         // Same media from two providers (Kuhi and Anivexa both relay AniZone).
@@ -433,7 +444,7 @@ async function resolveStreamsInner(
   // Immediate result — playback starts from the first successful provider.
   const winnerSeen = new Set<string>();
   const winnerStreams = first.result.streams.filter((s) =>
-    winnerSeen.has(s.url) ? false : (winnerSeen.add(s.url), true),
+    audioOk(s) && (winnerSeen.has(s.url) ? false : (winnerSeen.add(s.url), true)),
   );
   liveValue = {
     streams: prioritize(winnerStreams),
@@ -486,8 +497,16 @@ export async function resolveStreams(
     // background thread while the UI already fires the resolver, so EVERY
     // provider fails with connection errors on the first pass. One delayed
     // re-run turns "no playable stream" into playback without a manual retry.
-    // Confident misses (unavailable) are not retried — nothing is booting there.
-    if (value.streams.length === 0 && !value.unavailable) {
+    // Confident misses (unavailable) are not retried — nothing is booting
+    // there. The same applies when providers ANSWERED but simply have no
+    // dubbed copy of the episode: re-running the race would only delay the
+    // "no dubbed version available" feedback by another full pass, so retry
+    // only while every failure still looks like a connectivity problem.
+    const CONNECTION_RE =
+      /fetch failed|failed to fetch|network|econnrefused|econnreset|connection refused|socket hang up|timeout|timed out|aborted/i;
+    const looksLikeColdStart =
+      value.errors.length > 0 && value.errors.every((e) => CONNECTION_RE.test(e));
+    if (value.streams.length === 0 && !value.unavailable && looksLikeColdStart) {
       await new Promise((r) => setTimeout(r, 2500));
       value = await resolveStreamsInner(animeId, episode, audio, title, isAdult);
     }

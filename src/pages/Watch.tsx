@@ -340,6 +340,23 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
     return () => clearInterval(t);
   }, [info.loading, infoLoaded, info.error, streams.loading, allSources.length]);
 
+  // Dub-specific failure feedback: when the user picks Dub and the resolver
+  // comes back empty, "No playable stream found" reads like a general
+  // outage. If the episode HAS aired, the honest answer is that no provider
+  // carries a dubbed copy — offer the way back to Sub instead. (Not-aired
+  // episodes never reach the resolver and keep the generic message.)
+  const dubMiss =
+    audio === 'dub' &&
+    epAired &&
+    infoLoaded &&
+    streams.data != null &&
+    allSources.length === 0;
+  const embedBlocked = Boolean(
+    streams.data?.errors.some((e) =>
+      /cannot be played in-app|X-Frame-Options|frame-ancestors|no provider-supported embed/i.test(e),
+    ),
+  );
+
   return (
     <PageContainer className={compact ? '!space-y-3 !p-3' : '!space-y-5'}>
       {!compact && (
@@ -423,22 +440,22 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
         streams.data ? (
           <ErrorState
             title={
-              streams.data.errors.some((e) =>
-                /cannot be played in-app|X-Frame-Options|frame-ancestors|no provider-supported embed/i.test(e),
-              )
+              embedBlocked
                 ? 'Provider cannot be embedded'
-                : streams.data.unavailable
-                  ? 'Not available on any provider'
-                  : 'No playable stream found'
+                : dubMiss
+                  ? 'No dubbed version available'
+                  : streams.data.unavailable
+                    ? 'Not available on any provider'
+                    : 'No playable stream found'
             }
             message={
-              streams.data.errors.some((e) =>
-                /cannot be played in-app|X-Frame-Options|frame-ancestors|no provider-supported embed/i.test(e),
-              )
+              embedBlocked
                 ? 'The provider was found, but it does not expose a playback method supported by KitaWatch. The app cannot override the provider’s framing restrictions.'
-                : streams.data.unavailable
-                  ? 'No provider carries this episode right now. Try again later.'
-                  : 'No playable source was returned. Check the diagnostic details below or retry.'
+                : dubMiss
+                  ? `None of the providers carry a dubbed version of episode ${epNum}. Switch back to Sub to watch the original Japanese audio.`
+                  : streams.data.unavailable
+                    ? 'No provider carries this episode right now. Try again later.'
+                    : 'No playable source was returned. Check the diagnostic details below or retry.'
             }
             details={streams.data.errors}
             onRetry={() => {
@@ -446,18 +463,26 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
               setActiveKey(null);
               streams.reload();
             }}
+            actionLabel={dubMiss ? 'Switch to Sub' : undefined}
+            onAction={dubMiss ? () => setAudio('sub') : undefined}
           />
         ) : null
       ) : (
         <ErrorState
-          title="No playable stream found"
-          message="Every source failed. Retry, or try the torrent fallback below."
+          title={audio === 'dub' ? 'Every dubbed source failed' : 'No playable stream found'}
+          message={
+            audio === 'dub'
+              ? `All dubbed sources failed for episode ${epNum}. Retry, or switch back to Sub.`
+              : 'Every source failed. Retry, or try the torrent fallback below.'
+          }
           details={streams.data?.errors}
           onRetry={() => {
             setFailedKeys(new Set());
             setActiveKey(null);
             streams.reload();
           }}
+          actionLabel={audio === 'dub' ? 'Switch to Sub' : undefined}
+          onAction={audio === 'dub' ? () => setAudio('sub') : undefined}
         />
       )}
 
@@ -596,7 +621,9 @@ export default function Watch({ id, episode, compact = false }: WatchProps) {
           </div>
           {live.length === 0 ? (
             <p className="py-4 text-sm text-zinc-500">
-              Every source failed — retry above or use the torrent fallback.
+              {audio === 'dub'
+                ? 'Every dubbed source failed — retry above, or switch back to Sub.'
+                : 'Every source failed — retry above or use the torrent fallback.'}
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">
