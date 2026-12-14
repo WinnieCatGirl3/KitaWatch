@@ -16,6 +16,13 @@ export default defineConfig({
     allowedHosts: ['kitawatch.free.nf'],
     port: 1420,
     strictPort: true,
+    // src-tauri/target holds multi-GB of cargo/gradle output (the Android
+    // cross-build alone is ~8 GB). Watching it stalls Vite's event loop for
+    // minutes on Windows and trips EBUSY locks on the .so files — dev assets
+    // live in src/ and index.html only.
+    watch: {
+      ignored: ['**/src-tauri/target/**', '**/src-tauri/gen/**'],
+    },
   },
   build: {
     target: 'es2021',
